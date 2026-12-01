@@ -1,0 +1,156 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f2f6f5;
+  --foreground: #0f172a;
+  --surface: #ffffff;
+  --sidebar: #0c3b3a;
+  color-scheme: light;
+
+  /* Chart colours: fresh tones that sit with the teal and green brand */
+  --viz-series-1: #14b8a6;
+  --viz-series-2: #f59e0b;
+  --viz-earlier: #99f6e4;
+  --viz-recent: #0d9488;
+  --viz-critical: #f43f5e;
+  --viz-grid: #e7eceb;
+  --viz-baseline: #cbd5d3;
+  --viz-ink: #0f172a;
+  --viz-ink-2: #475569;
+  --viz-ink-muted: #8a9a98;
+  --viz-cat-1: #14b8a6;
+  --viz-cat-2: #6366f1;
+  --viz-cat-3: #f59e0b;
+  --viz-cat-4: #ec4899;
+  --viz-cat-5: #0ea5e9;
+  --viz-cat-6: #8b5cf6;
+  --viz-other: #cbd5e1;
+  --viz-ring-track: #ccfbf1;
+  --viz-income: #14b8a6;
+  --viz-spend: #6366f1;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-sidebar: var(--sidebar);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 6px 20px rgb(16 24 40 / 0.06);
+}
+
+/*
+ * Dark mode follows the device setting. Rather than a dark: variant on every class, the grey scale is
+ * turned round (slate-900 text becomes near-white, slate-50 fills become near-black) and the tinted
+ * panels and coloured text swap to their dark-mode steps. Chart colours get brighter steps.
+ */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: oklch(12.9% 0.042 264.695);
+    --foreground: oklch(98.4% 0.003 247.858);
+    --surface: oklch(20.8% 0.042 265.755);
+    --sidebar: #082626;
+    color-scheme: dark;
+
+    --color-slate-50: oklch(12.9% 0.042 264.695);
+    --color-slate-100: oklch(20.8% 0.042 265.755);
+    --color-slate-200: oklch(27.9% 0.041 260.031);
+    --color-slate-300: oklch(37.2% 0.044 257.287);
+    --color-slate-400: oklch(55.4% 0.046 257.417);
+    --color-slate-500: oklch(70.4% 0.04 256.788);
+    --color-slate-600: oklch(86.9% 0.022 252.894);
+    --color-slate-700: oklch(92.9% 0.013 255.508);
+    --color-slate-800: oklch(96.8% 0.007 247.896);
+    --color-slate-900: oklch(98.4% 0.003 247.858);
+
+    --color-teal-50: oklch(27.7% 0.046 192.524);
+    --color-teal-100: oklch(38.6% 0.063 188.416);
+    --color-teal-200: oklch(43.7% 0.078 188.216);
+    --color-teal-700: oklch(85.5% 0.138 181.071);
+    --color-teal-900: oklch(91% 0.096 180.426);
+
+    --color-emerald-50: oklch(26.2% 0.051 172.552);
+    --color-emerald-200: oklch(37.8% 0.077 168.94);
+    --color-emerald-700: oklch(84.5% 0.143 164.978);
+    --color-emerald-800: oklch(84.5% 0.143 164.978);
+    --color-emerald-900: oklch(90.5% 0.093 164.15);
+
+    --color-amber-50: oklch(27.9% 0.077 45.635);
+    --color-amber-100: oklch(41.4% 0.112 45.904);
+    --color-amber-200: oklch(41.4% 0.112 45.904);
+    --color-amber-300: oklch(55.5% 0.163 48.998);
+    --color-amber-400: oklch(66.6% 0.179 58.318);
+    --color-amber-700: oklch(87.9% 0.169 91.605);
+    --color-amber-800: oklch(92.4% 0.12 95.746);
+    --color-amber-900: oklch(92.4% 0.12 95.746);
+
+    --color-red-50: oklch(25.8% 0.092 26.042);
+    --color-red-200: oklch(39.6% 0.141 25.723);
+    --color-red-300: oklch(50.5% 0.213 27.518);
+    --color-red-700: oklch(80.8% 0.114 19.571);
+    --color-red-800: oklch(80.8% 0.114 19.571);
+    --color-red-900: oklch(88.5% 0.062 18.334);
+
+    --viz-series-1: #2dd4bf;
+    --viz-series-2: #fbbf24;
+    --viz-earlier: #115e59;
+    --viz-recent: #2dd4bf;
+    --viz-critical: #fb7185;
+    --viz-grid: #1e293b;
+    --viz-baseline: #334155;
+    --viz-ink: #f1f5f9;
+    --viz-ink-2: #cbd5e1;
+    --viz-ink-muted: #7c8b99;
+    --viz-cat-1: #2dd4bf;
+    --viz-cat-2: #818cf8;
+    --viz-cat-3: #fbbf24;
+    --viz-cat-4: #f472b6;
+    --viz-cat-5: #38bdf8;
+    --viz-cat-6: #a78bfa;
+    --viz-other: #475569;
+    --viz-ring-track: #134e4a;
+    --viz-income: #2dd4bf;
+    --viz-spend: #818cf8;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+/* Motion: bars grow from the baseline, lines draw in, pieces fade up. Off when the device asks for less motion. */
+@keyframes grow-up {
+  from { transform: scaleY(0); }
+}
+@keyframes grow-right {
+  from { transform: scaleX(0); }
+}
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+}
+.anim-grow {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: grow-up 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.anim-grow-x {
+  transform-origin: left;
+  animation: grow-right 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.anim-draw {
+  stroke-dasharray: 1;
+  animation: draw 900ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+.anim-fade {
+  animation: fade-up 500ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim-grow, .anim-grow-x, .anim-draw, .anim-fade { animation: none; }
+}
