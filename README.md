@@ -37,6 +37,8 @@ AI is optional. If you add your own Anthropic API key in Settings, you can ask C
 
 ## Try it
 
+It's live at https://personal-finance-dashboard-lime.vercel.app. Open Import and load the demo statements to see it with data.
+
 The Import page has demo statements from four made-up banks, to load in one click or download and look at: Saffron (CSV), Monsoon (Excel, newest first), Peacock (CSV with a Dr/Cr column and wrapped descriptions) and Lotus (a PDF, password `lotus2024`). Each one is two years of a made-up account, written by a seeded script, so every figure can be checked against the source.
 
 ```
