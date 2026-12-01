@@ -33,7 +33,7 @@ It runs entirely in the browser. The statement is read on your own machine and n
 
 Everything is kept in the browser's IndexedDB. Settings has a backup download and a button to delete it all. Real statements can't end up in this repo by accident, because .gitignore blocks PDF, CSV and Excel files everywhere except the made-up samples.
 
-AI is optional. If you add your own Anthropic API key in Settings, you can ask Claude to suggest categories for the payees the app couldn't place. Only those payee names are sent (no amounts, dates, UPI IDs or account details) and the Review page shows the exact list before anything goes. The key stays in your browser.
+AI is optional. If you add your own API key for an AI model in Settings, the app can ask it to suggest categories for the payees it couldn't place. Only those payee names are sent (no amounts, dates, UPI IDs or account details) and the Review page shows the exact list before anything goes. The key stays in your browser.
 
 ## Try it
 
