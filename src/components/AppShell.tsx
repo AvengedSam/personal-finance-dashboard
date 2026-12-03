@@ -89,6 +89,7 @@ function Brand() {
 
 export default function AppShell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
+  const { demo } = useSpendData();
   return (
     <div className="min-h-screen lg:flex">
       <aside className="hidden border-r border-separator bg-sidebar backdrop-blur-xl lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col lg:px-3 lg:py-5">
@@ -101,11 +102,17 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
       <div className="min-w-0 flex-1 pt-[env(safe-area-inset-top)] pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pt-0 lg:pb-0">
         <CompactTitle />
-        {/* Phones and tablets: the logo at the top, scrolling away with the page */}
-        <header className="flex items-center px-4 pt-3 pb-2 sm:px-6 lg:hidden">
-          <Brand />
+        {/*
+          The top row scrolls away with the page. Phones: the logo, with the demo note on its own line under it.
+          Tablets: the logo on the left and the demo note on the right. Desktops have the logo in the sidebar,
+          so the row only shows for the demo note, kept on the right.
+        */}
+        <header className={`flex flex-wrap items-center gap-x-4 px-4 sm:px-6 lg:px-10 ${demo ? "border-b border-separator" : "lg:hidden"}`}>
+          <div className="pt-3 pb-2 sm:py-2.5 lg:hidden">
+            <Brand />
+          </div>
+          {demo && <DemoBanner />}
         </header>
-        <DemoBanner />
         {children}
       </div>
 
@@ -142,11 +149,9 @@ function CompactTitle() {
 
 // Shown while everything saved is the made-up demo data, so nobody mistakes it for their own.
 function DemoBanner() {
-  const { demo } = useSpendData();
   const pathname = usePathname();
-  if (!demo) return null;
   return (
-    <div className="border-b border-separator px-4 py-1 text-xs leading-5 text-slate-500 sm:px-6 lg:px-10">
+    <div className="w-full pb-1.5 text-xs leading-5 text-slate-500 sm:ml-auto sm:w-auto sm:pb-0 lg:py-1.5">
       <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-1.5 w-1.5 rounded-full bg-tint" aria-hidden />
