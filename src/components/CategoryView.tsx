@@ -33,7 +33,7 @@ function View() {
   const allCategories = [...new Set([...summaries.values()].flatMap((s) => [...s.byCategory.keys()]))].sort();
   if (!allCategories.includes(name)) {
     return (
-      <EmptyState art="search" title="No spending in that category" action={<Link href="/" className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-500">Back to the dashboard</Link>}>
+      <EmptyState art="search" title="No spending in that category" action={<Link href="/" className="rounded-full bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-500">Back to the dashboard</Link>}>
         {name ? `There's nothing under "${name}" in your statements yet.` : "Pick a category from the dashboard to see its details."}
       </EmptyState>
     );
@@ -55,10 +55,13 @@ function View() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <Link href="/" className="text-sm text-teal-700 underline">Dashboard</Link>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">{name}</h1>
+          <Link href="/" className="-ml-1 inline-flex items-center text-[17px] text-teal-700 hover:opacity-75">
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m15 6-6 6 6 6" /></svg>
+            Dashboard
+          </Link>
+          <h1 className="mt-1 text-[2rem] font-bold leading-tight tracking-[-0.022em] text-slate-900 sm:text-[2.125rem]">{name}</h1>
         </div>
-        <select aria-label="Another category" value={name} onChange={(e) => router.push(categoryHref(e.target.value))} className="rounded-full bg-surface px-4 py-2 text-sm shadow-card ring-1 ring-slate-200/70">
+        <select aria-label="Another category" value={name} onChange={(e) => router.push(categoryHref(e.target.value))} className="rounded-full bg-surface px-4 py-2 text-sm shadow-card">
           {allCategories.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
       </div>
@@ -90,7 +93,7 @@ function View() {
           )}
         </Card>
         <Card title="Biggest payments">
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-separator">
             {biggest.map((t) => (
               <li key={t.id} className="flex items-center gap-3 py-2.5">
                 <div className="min-w-0 flex-1">
@@ -109,10 +112,10 @@ function View() {
 
 function Stat({ label, value, note, accent = false }: { label: string; value: React.ReactNode; note?: string; accent?: boolean }) {
   return (
-    <div className={`rounded-2xl p-3.5 shadow-card ${accent ? "bg-teal-600 text-white" : "bg-surface ring-1 ring-slate-200/70"}`}>
-      <p className={`text-xs ${accent ? "text-white/85" : "text-slate-500"}`}>{label}</p>
-      <p className={`truncate text-lg font-semibold ${accent ? "text-white" : "text-slate-900"}`}>{value}</p>
-      {note && <p className={`text-[11px] ${accent ? "text-white/85" : "text-slate-500"}`}>{note}</p>}
+    <div className="rounded-2xl bg-surface p-3.5 shadow-card">
+      <p className={`text-[13px] font-semibold ${accent ? "text-tint" : "text-slate-500"}`}>{label}</p>
+      <p className="mt-1 truncate font-rounded text-[22px] font-semibold leading-tight tracking-tight tabular-nums text-slate-900">{value}</p>
+      {note && <p className="text-[11px] text-slate-500">{note}</p>}
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { MODELS, getApiKey, getModel, isKeyRemembered, maskKey, removeApiKey, se
 import { testKey } from "@/lib/ai/suggest";
 import { getDb } from "@/lib/store/db";
 import { deleteAllData, exportBackup, restoreBackup } from "@/lib/store/store";
+import { setDemoOff } from "./demoLoader";
 import { Card } from "./ui";
 
 export default function Settings() {
@@ -78,19 +79,19 @@ function AiSettings() {
               placeholder="sk-ant-..."
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              className="w-full max-w-sm rounded-lg border border-slate-300 px-3 py-2 font-mono"
+              className="w-full max-w-sm rounded-full px-3 py-2 font-mono bg-slate-900/[0.06] font-medium text-teal-700"
             />
             <label className="flex items-center gap-1.5 text-slate-600">
               <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 accent-teal-600" />
               Remember on this device
             </label>
-            <button type="submit" disabled={!draft.trim()} className="rounded-lg bg-teal-600 px-4 py-2 font-medium text-white hover:bg-teal-500 disabled:opacity-50">Save key</button>
+            <button type="submit" disabled={!draft.trim()} className="rounded-full bg-teal-600 px-4 py-2 font-semibold text-white hover:bg-teal-500 disabled:opacity-50">Save key</button>
           </form>
         )}
 
         <label className="flex flex-wrap items-center gap-2 text-sm text-slate-700">
           Model
-          <select value={model} onChange={(e) => setModel(e.target.value as ModelId)} className="rounded-lg border border-slate-300 bg-surface px-2 py-1.5">
+          <select value={model} onChange={(e) => setModel(e.target.value as ModelId)} className="w-full max-w-full rounded-lg border border-slate-300 bg-surface px-2 py-1.5 sm:w-auto">
             {MODELS.map((m) => <option key={m.id} value={m.id}>{m.label} ({m.note})</option>)}
           </select>
         </label>
@@ -117,6 +118,7 @@ function BackupSettings() {
     if (!window.confirm("Replace everything stored in this browser with this backup?")) return;
     try {
       const count = await restoreBackup(getDb(), JSON.parse(await file.text()));
+      setDemoOff(true);
       setMessage(`Restored ${count.toLocaleString("en-IN")} transactions.`);
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "That file couldn't be restored.");
@@ -151,6 +153,7 @@ function DeleteData() {
           onClick={async () => {
             if (window.confirm("Delete every transaction, rule, label and budget stored in this browser? This can't be undone.")) {
               await deleteAllData(getDb());
+              setDemoOff(true);
               setDone(true);
             }
           }}

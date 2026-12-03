@@ -69,7 +69,7 @@ function BudgetsView() {
               <th className="py-2 font-medium">Monthly budget (₹)</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-separator">
             {SPENDING_CATEGORIES.map((category) => (
               <tr key={category}>
                 <td className="py-2 pr-3 text-slate-900">{category}</td>
@@ -81,7 +81,7 @@ function BudgetsView() {
                     placeholder="No budget"
                     value={draft[category] ?? ""}
                     onChange={(e) => { setDraft({ ...draft, [category]: e.target.value }); setStatus("idle"); }}
-                    className="w-36 rounded-lg border border-slate-300 px-2 py-1 text-right tabular-nums"
+                    className="w-36 rounded-full px-2 py-1 text-right tabular-nums bg-slate-900/[0.06] font-medium text-teal-700"
                   />
                 </td>
               </tr>
@@ -97,7 +97,7 @@ function BudgetsView() {
         </table>
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <button onClick={() => void save()} disabled={!changed || status === "saving"} className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-500 disabled:opacity-50">
+        <button onClick={() => void save()} disabled={!changed || status === "saving"} className="rounded-full bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-500 disabled:opacity-50">
           {status === "saving" ? "Saving..." : "Save budgets"}
         </button>
         {status === "saved" && !changed && <span className="text-sm text-emerald-800">✓ Saved. This month and Trends now show them.</span>}

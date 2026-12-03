@@ -1,32 +1,70 @@
 @import "tailwindcss";
 
+/*
+ * The look borrows from a few places without copying any one of them: the calm grey canvas, white cards,
+ * large titles, rounded figures and translucent bars of Apple's apps; a green-tinted "sage" grey scale in
+ * the spirit of Radix Colors, so the neutrals sit with the teal brand; and a brand gradient card for the
+ * headline figure, as fintech apps do. The grey scale replaces Tailwind's slate, so every slate-* class in
+ * the components picks it up without a per-component change.
+ */
 :root {
-  --background: #f2f6f5;
-  --foreground: #0f172a;
+  --background: #eef2f0;
+  --foreground: #1a211e;
   --surface: #ffffff;
-  --sidebar: #0c3b3a;
+  --sidebar: rgb(255 255 255 / 0.6);
+  --bar: rgb(250 251 251 / 0.85);
+  --separator: rgb(26 33 30 / 0.1);
+  /* The app's own tint, used for icons, the selected tab and buttons: 4.5:1 on white */
+  --tint: #08796f;
+  --card-shadow: 0 1px 2px rgb(16 40 34 / 0.04), 0 6px 20px rgb(16 40 34 / 0.05);
+  /* Label colours for the summary cards, dark enough to read as text */
+  --accent-indigo: #4f46e5;
+  --accent-teal: #08796f;
+  --accent-blue: #0369a1;
+  --accent-green: #15803d;
+  --accent-orange: #c2410c;
+  --accent-red: #be123c;
   color-scheme: light;
 
-  /* Chart colours: fresh tones that sit with the teal and green brand */
-  --viz-series-1: #14b8a6;
+  --color-slate-50: #f1f4f3;
+  --color-slate-100: #e6eae8;
+  --color-slate-200: #d6dbd9;
+  --color-slate-300: #c5ccc9;
+  --color-slate-400: #98a19e;
+  --color-slate-500: #626b68;
+  --color-slate-600: #4a5350;
+  --color-slate-700: #343b39;
+  --color-slate-800: #252b29;
+  --color-slate-900: #1a211e;
+
+  --color-teal-600: #08796f;
+  --color-teal-500: #0a8a7f;
+  --color-emerald-700: #15803d;
+  --color-emerald-800: #15803d;
+  --color-red-700: #be123c;
+  --color-red-800: #be123c;
+  --color-rose-600: #be123c;
+
+  /* Chart colours: the brand teal first, then hues ordered to stay apart for colour-blind readers */
+  --viz-series-1: #0fa596;
   --viz-series-2: #f59e0b;
-  --viz-earlier: #99f6e4;
-  --viz-recent: #0d9488;
-  --viz-critical: #f43f5e;
-  --viz-grid: #e7eceb;
-  --viz-baseline: #cbd5d3;
-  --viz-ink: #0f172a;
-  --viz-ink-2: #475569;
-  --viz-ink-muted: #8a9a98;
-  --viz-cat-1: #14b8a6;
-  --viz-cat-2: #6366f1;
+  --viz-earlier: #9fe0d8;
+  --viz-recent: #0fa596;
+  --viz-critical: #e11d48;
+  --viz-grid: #e6eae8;
+  --viz-baseline: #c5ccc9;
+  --viz-ink: #1a211e;
+  --viz-ink-2: #4a5350;
+  --viz-ink-muted: #8a9491;
+  --viz-cat-1: #0fa596;
+  --viz-cat-2: #8b5cf6;
   --viz-cat-3: #f59e0b;
-  --viz-cat-4: #ec4899;
-  --viz-cat-5: #0ea5e9;
-  --viz-cat-6: #8b5cf6;
-  --viz-other: #cbd5e1;
-  --viz-ring-track: #ccfbf1;
-  --viz-income: #14b8a6;
+  --viz-cat-4: #0284c7;
+  --viz-cat-5: #e11d48;
+  --viz-cat-6: #6366f1;
+  --viz-other: #c5ccc9;
+  --viz-ring-track: #d5f1ec;
+  --viz-income: #0fa596;
   --viz-spend: #6366f1;
 }
 
@@ -35,45 +73,62 @@
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
   --color-sidebar: var(--sidebar);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 6px 20px rgb(16 24 40 / 0.06);
+  --color-bar: var(--bar);
+  --color-separator: var(--separator);
+  --color-tint: var(--tint);
+  --font-sans: -apple-system, BlinkMacSystemFont, var(--font-inter), "Segoe UI", system-ui, sans-serif;
+  --font-rounded: ui-rounded, -apple-system, BlinkMacSystemFont, var(--font-inter), system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, var(--font-geist-mono), monospace;
+  --shadow-card: var(--card-shadow);
+  --radius-lg: 0.625rem;
+  --radius-2xl: 1.25rem;
 }
 
 /*
- * Dark mode follows the device setting. Rather than a dark: variant on every class, the grey scale is
- * turned round (slate-900 text becomes near-white, slate-50 fills become near-black) and the tinted
- * panels and coloured text swap to their dark-mode steps. Chart colours get brighter steps.
+ * Dark mode follows the device setting: a near-black with a hint of green, slightly lifted cards, the grey
+ * scale turned round (slate-900 text becomes near-white) and brighter steps of the colours.
  */
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: oklch(12.9% 0.042 264.695);
-    --foreground: oklch(98.4% 0.003 247.858);
-    --surface: oklch(20.8% 0.042 265.755);
-    --sidebar: #082626;
+    --background: #0c0f0e;
+    --foreground: #f1f4f3;
+    --surface: #1a1d1c;
+    --sidebar: rgb(26 29 28 / 0.7);
+    --bar: rgb(20 23 22 / 0.85);
+    --separator: rgb(255 255 255 / 0.08);
+    --tint: #2dd4bf;
+    --card-shadow: none;
+    --accent-indigo: #a5b4fc;
+    --accent-teal: #2dd4bf;
+    --accent-blue: #7dd3fc;
+    --accent-green: #4ade80;
+    --accent-orange: #fdba74;
+    --accent-red: #fda4af;
     color-scheme: dark;
 
-    --color-slate-50: oklch(12.9% 0.042 264.695);
-    --color-slate-100: oklch(20.8% 0.042 265.755);
-    --color-slate-200: oklch(27.9% 0.041 260.031);
-    --color-slate-300: oklch(37.2% 0.044 257.287);
-    --color-slate-400: oklch(55.4% 0.046 257.417);
-    --color-slate-500: oklch(70.4% 0.04 256.788);
-    --color-slate-600: oklch(86.9% 0.022 252.894);
-    --color-slate-700: oklch(92.9% 0.013 255.508);
-    --color-slate-800: oklch(96.8% 0.007 247.896);
-    --color-slate-900: oklch(98.4% 0.003 247.858);
+    --color-slate-50: #232826;
+    --color-slate-100: #2d3230;
+    --color-slate-200: #3a403e;
+    --color-slate-300: #4a514e;
+    --color-slate-400: #79827f;
+    --color-slate-500: #9aa39f;
+    --color-slate-600: #b5bcb9;
+    --color-slate-700: #cbd1cf;
+    --color-slate-800: #e1e6e4;
+    --color-slate-900: #f1f4f3;
 
     --color-teal-50: oklch(27.7% 0.046 192.524);
     --color-teal-100: oklch(38.6% 0.063 188.416);
     --color-teal-200: oklch(43.7% 0.078 188.216);
-    --color-teal-700: oklch(85.5% 0.138 181.071);
+    --color-teal-500: #0f9488;
+    --color-teal-600: #0a857b;
+    --color-teal-700: #2dd4bf;
     --color-teal-900: oklch(91% 0.096 180.426);
 
     --color-emerald-50: oklch(26.2% 0.051 172.552);
     --color-emerald-200: oklch(37.8% 0.077 168.94);
-    --color-emerald-700: oklch(84.5% 0.143 164.978);
-    --color-emerald-800: oklch(84.5% 0.143 164.978);
+    --color-emerald-700: #4ade80;
+    --color-emerald-800: #4ade80;
     --color-emerald-900: oklch(90.5% 0.093 164.15);
 
     --color-amber-50: oklch(27.9% 0.077 45.635);
@@ -88,37 +143,49 @@
     --color-red-50: oklch(25.8% 0.092 26.042);
     --color-red-200: oklch(39.6% 0.141 25.723);
     --color-red-300: oklch(50.5% 0.213 27.518);
-    --color-red-700: oklch(80.8% 0.114 19.571);
-    --color-red-800: oklch(80.8% 0.114 19.571);
+    --color-red-700: #fb7185;
+    --color-red-800: #fb7185;
     --color-red-900: oklch(88.5% 0.062 18.334);
+    --color-rose-600: #fb7185;
 
-    --viz-series-1: #2dd4bf;
-    --viz-series-2: #fbbf24;
-    --viz-earlier: #115e59;
-    --viz-recent: #2dd4bf;
-    --viz-critical: #fb7185;
-    --viz-grid: #1e293b;
-    --viz-baseline: #334155;
-    --viz-ink: #f1f5f9;
-    --viz-ink-2: #cbd5e1;
-    --viz-ink-muted: #7c8b99;
-    --viz-cat-1: #2dd4bf;
-    --viz-cat-2: #818cf8;
-    --viz-cat-3: #fbbf24;
-    --viz-cat-4: #f472b6;
-    --viz-cat-5: #38bdf8;
-    --viz-cat-6: #a78bfa;
-    --viz-other: #475569;
-    --viz-ring-track: #134e4a;
-    --viz-income: #2dd4bf;
-    --viz-spend: #818cf8;
+    --viz-series-1: #14a898;
+    --viz-series-2: #d97706;
+    --viz-earlier: #0f4f49;
+    --viz-recent: #14a898;
+    --viz-critical: #f43f5e;
+    --viz-grid: #2d3230;
+    --viz-baseline: #4a514e;
+    --viz-ink: #f1f4f3;
+    --viz-ink-2: #cbd1cf;
+    --viz-ink-muted: #8a9491;
+    --viz-cat-1: #14a898;
+    --viz-cat-2: #9b7bf5;
+    --viz-cat-3: #d97706;
+    --viz-cat-4: #0b97d6;
+    --viz-cat-5: #f43f5e;
+    --viz-cat-6: #7479f0;
+    --viz-other: #4a514e;
+    --viz-ring-track: #12403a;
+    --viz-income: #14a898;
+    --viz-spend: #7479f0;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-sans);
+  letter-spacing: -0.006em;
+}
+
+::selection {
+  background: rgb(20 184 166 / 0.28);
+}
+
+/* A soft focus ring in the app's tint */
+:focus-visible {
+  outline: 3px solid rgb(20 184 166 / 0.55);
+  outline-offset: 2px;
 }
 
 /* Motion: bars grow from the baseline, lines draw in, pieces fade up. Off when the device asks for less motion. */
@@ -134,6 +201,12 @@ body {
 }
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(6px); }
+}
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
 }
 .anim-grow {
   transform-box: fill-box;
@@ -151,6 +224,29 @@ body {
 .anim-fade {
   animation: fade-up 500ms ease-out both;
 }
+.anim-sheet {
+  animation: sheet-up 380ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+.anim-backdrop {
+  animation: fade-in 250ms ease-out both;
+}
 @media (prefers-reduced-motion: reduce) {
-  .anim-grow, .anim-grow-x, .anim-draw, .anim-fade { animation: none; }
+  .anim-grow, .anim-grow-x, .anim-draw, .anim-fade, .anim-sheet, .anim-backdrop { animation: none; }
+}
+
+/* Phones: iOS zooms the whole page when you tap a field smaller than 16px, so fields are 16px there */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* No grey flash on tap: buttons and links have their own pressed and hover styles */
+a,
+button,
+select,
+label {
+  -webkit-tap-highlight-color: transparent;
 }

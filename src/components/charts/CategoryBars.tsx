@@ -47,7 +47,7 @@ export default function CategoryBars({ rows, total, label, hrefFor }: { rows: Ca
                 {formatInr(row.spent, true)}
                 {row.over > 0 && <span className="ml-1.5 whitespace-nowrap text-xs font-medium text-red-700">▲ over {formatInr(row.over, true)}</span>}
               </span>
-              <span role="tooltip" className="pointer-events-none absolute left-[11rem] top-full z-10 mt-1 hidden w-max max-w-xs rounded-lg border border-slate-200 bg-surface px-3 py-2 text-xs text-slate-600 shadow-lg group-hover:block group-focus:block">
+              <span role="tooltip" className="pointer-events-none absolute left-[11rem] top-full z-10 mt-1 hidden w-max max-w-xs rounded-xl border border-separator bg-surface/85 px-3 py-2 text-xs text-slate-600 shadow-[0_8px_30px_rgb(0_0_0/0.12)] backdrop-blur-xl group-hover:block group-focus:block">
                 <span className="block text-sm font-semibold text-slate-900">{formatInr(row.spent, true)}</span>
                 {row.category} · {formatPercent(share)} of spending
                 {row.budget !== null && <span className="block">Budget {formatInr(row.budget, true)}{row.over > 0 ? `, over by ${formatInr(row.over, true)}` : `, ${formatInr(row.budget - row.spent, true)} left`}</span>}

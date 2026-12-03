@@ -24,8 +24,8 @@ export default function ReviewList() {
   if (loading) return <div className="space-y-3" role="status" aria-label="Loading your data"><Skeleton className="h-24" /><Skeleton className="h-48" /></div>;
   if (!snapshot?.transactions.length) {
     return (
-      <p className="rounded-2xl bg-surface shadow-card ring-1 ring-slate-200/70 p-6 text-slate-600">
-        Nothing here yet. <Link href="/import/" className="text-teal-700 underline">Import a statement</Link> first.
+      <p className="rounded-2xl bg-surface shadow-card p-6 text-slate-600">
+        Nothing here yet. <Link href="/import/" className="font-medium text-teal-700 underline decoration-teal-700/30 underline-offset-2 hover:decoration-teal-700">Import a statement</Link> first.
       </p>
     );
   }
@@ -72,7 +72,7 @@ function ReviewCard({ group }: { group: ReviewGroup }) {
   }
 
   return (
-    <article className="flex flex-col rounded-2xl bg-surface shadow-card ring-1 ring-slate-200/70 p-4">
+    <article className="flex flex-col rounded-2xl bg-surface shadow-card p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="truncate font-medium text-slate-900">{group.payee}</h3>
@@ -96,7 +96,7 @@ function ReviewCard({ group }: { group: ReviewGroup }) {
           <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 accent-teal-600" />
           Remember for this payee
         </label>
-        <button onClick={() => void save()} disabled={saving} className="ml-auto rounded-lg bg-teal-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-teal-500 disabled:opacity-50">
+        <button onClick={() => void save()} disabled={saving} className="ml-auto rounded-full bg-teal-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-teal-500 disabled:opacity-50">
           {saving ? "Saving..." : "Save"}
         </button>
       </div>
@@ -114,18 +114,18 @@ function RulesTable() {
       {rules.length === 0 ? (
         <p className="mt-3 text-sm text-slate-500">No rules yet.</p>
       ) : (
-        <div className="mt-3 overflow-x-auto rounded-2xl bg-surface shadow-card ring-1 ring-slate-200/70">
+        <div className="mt-3 overflow-x-auto rounded-2xl bg-surface shadow-card">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-slate-600">
               <tr><th className="px-3 py-2 font-medium">Payee</th><th className="px-3 py-2 font-medium">Category</th><th className="px-3 py-2"><span className="sr-only">Delete</span></th></tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-separator">
               {rules.map((rule) => (
                 <tr key={rule.id}>
                   <td className="px-3 py-2 text-slate-900">{rule.payeeKey}</td>
                   <td className="px-3 py-2 text-slate-700">{rule.category}</td>
                   <td className="px-3 py-2 text-right">
-                    <button onClick={() => rule.id !== undefined && void deleteRule(getDb(), rule.id)} className="text-sm text-slate-500 underline hover:text-red-700">Delete</button>
+                    <button onClick={() => rule.id !== undefined && void deleteRule(getDb(), rule.id)} className="text-sm text-slate-500 hover:text-red-700 hover:underline">Delete</button>
                   </td>
                 </tr>
               ))}

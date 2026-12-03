@@ -39,43 +39,56 @@ export interface ImportOutcome {
 
 export async function importStatement(db: SpendDb, fileName: string, bytes: Uint8Array, result: ParseResult): Promise<ImportOutcome> {
   const fileHash = await hashBytes(bytes);
-  return db.transaction("rw", db.transactions, db.imports, async () => {
-    const earlier = await db.imports.where("fileHash").equals(fileHash).first();
-    if (earlier) return { added: 0, duplicates: result.rows.length, alreadyImported: earlier };
+  return db.transaction("rw", db.transactions, db.imports, () => writeImport(db, fileHash, fileName, result));
+}
 
-    const keys = rowKeys(result.rows);
-    const existing = await db.transactions.bulkGet(keys);
-    const fresh = result.rows.map((row, i) => ({ row, id: keys[i], seq: i })).filter((_, i) => !existing[i]);
-    const holderName = findAccountHolder(result.table.slice(0, result.header.rowIndex));
-    const importId = (await db.imports.add({
-      fileHash,
-      fileName,
-      importedAt: new Date().toISOString(),
-      holderName,
-      rows: result.rows.length,
-      added: fresh.length,
-      duplicates: result.rows.length - fresh.length,
-      from: result.period?.from ?? null,
-      to: result.period?.to ?? null,
-      accountKey: `${result.fingerprint}|${holderName ?? ""}`,
-    })) as number;
-    await db.transactions.bulkAdd(
-      fresh.map(({ row, id, seq }): StoredTxn => ({
-        id,
-        date: row.date,
-        valueDate: row.valueDate,
-        description: row.description,
-        debit: row.debit,
-        credit: row.credit,
-        balance: row.balance,
-        reference: row.reference,
-        importId,
-        seq,
-        manualCategory: null,
-      })),
-    );
-    return { added: fresh.length, duplicates: result.rows.length - fresh.length, alreadyImported: null };
+/** Several statements saved in one transaction, so anything watching the data sees them arrive together. */
+export async function importStatements(db: SpendDb, files: { fileName: string; bytes: Uint8Array; result: ParseResult }[]): Promise<ImportOutcome[]> {
+  const hashes = await Promise.all(files.map((f) => hashBytes(f.bytes)));
+  return db.transaction("rw", db.transactions, db.imports, async () => {
+    const outcomes: ImportOutcome[] = [];
+    for (let i = 0; i < files.length; i++) outcomes.push(await writeImport(db, hashes[i], files[i].fileName, files[i].result));
+    return outcomes;
   });
+}
+
+/** The write half of an import. Runs inside a read-write transaction on transactions and imports. */
+async function writeImport(db: SpendDb, fileHash: string, fileName: string, result: ParseResult): Promise<ImportOutcome> {
+  const earlier = await db.imports.where("fileHash").equals(fileHash).first();
+  if (earlier) return { added: 0, duplicates: result.rows.length, alreadyImported: earlier };
+
+  const keys = rowKeys(result.rows);
+  const existing = await db.transactions.bulkGet(keys);
+  const fresh = result.rows.map((row, i) => ({ row, id: keys[i], seq: i })).filter((_, i) => !existing[i]);
+  const holderName = findAccountHolder(result.table.slice(0, result.header.rowIndex));
+  const importId = (await db.imports.add({
+    fileHash,
+    fileName,
+    importedAt: new Date().toISOString(),
+    holderName,
+    rows: result.rows.length,
+    added: fresh.length,
+    duplicates: result.rows.length - fresh.length,
+    from: result.period?.from ?? null,
+    to: result.period?.to ?? null,
+    accountKey: `${result.fingerprint}|${holderName ?? ""}`,
+  })) as number;
+  await db.transactions.bulkAdd(
+    fresh.map(({ row, id, seq }): StoredTxn => ({
+      id,
+      date: row.date,
+      valueDate: row.valueDate,
+      description: row.description,
+      debit: row.debit,
+      credit: row.credit,
+      balance: row.balance,
+      reference: row.reference,
+      importId,
+      seq,
+      manualCategory: null,
+    })),
+  );
+  return { added: fresh.length, duplicates: result.rows.length - fresh.length, alreadyImported: null };
 }
 
 export interface LabelRequest {
@@ -180,14 +193,17 @@ export interface Snapshot {
 }
 
 export async function loadSnapshot(db: SpendDb): Promise<Snapshot> {
-  const [transactions, imports, rules, histories, budgets, aiSuggestions, goals] = await Promise.all([
-    db.transactions.orderBy("date").toArray(),
-    db.imports.toArray(),
-    db.rules.toArray(),
-    db.histories.toArray(),
-    db.budgets.toArray(),
-    db.aiSuggestions.toArray(),
-    db.goals.toArray(),
-  ]);
-  return { transactions, imports, rules, histories, budgets, aiSuggestions, goals };
+  // One read transaction, so a snapshot never mixes rows from before and after a save
+  return db.transaction("r", allTables(db), async () => {
+    const [transactions, imports, rules, histories, budgets, aiSuggestions, goals] = await Promise.all([
+      db.transactions.orderBy("date").toArray(),
+      db.imports.toArray(),
+      db.rules.toArray(),
+      db.histories.toArray(),
+      db.budgets.toArray(),
+      db.aiSuggestions.toArray(),
+      db.goals.toArray(),
+    ]);
+    return { transactions, imports, rules, histories, budgets, aiSuggestions, goals };
+  });
 }

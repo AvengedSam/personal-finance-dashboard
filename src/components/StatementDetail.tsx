@@ -48,13 +48,13 @@ export default function StatementDetail({ loaded, onChange, onClose }: { loaded:
   }
 
   return (
-    <section className="space-y-5 rounded-2xl bg-surface p-5 shadow-card ring-1 ring-slate-200/70">
+    <section className="space-y-5 rounded-2xl bg-surface p-5 shadow-card">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="truncate text-lg font-semibold text-slate-900">{loaded.fileName}</h2>
           <p className="text-sm text-slate-500">{loaded.kind.toUpperCase()}{loaded.sheetName ? `, sheet "${loaded.sheetName}"` : ""}</p>
         </div>
-        <button onClick={onClose} className="rounded-lg px-3 py-1.5 text-sm text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50">Close</button>
+        <button onClick={onClose} className="rounded-full px-3 py-1.5 text-sm hover:bg-slate-900/[0.1] bg-slate-900/[0.06] font-medium text-teal-700">Close</button>
       </div>
 
       {result && (
@@ -69,7 +69,7 @@ export default function StatementDetail({ loaded, onChange, onClose }: { loaded:
           {loaded.remembered && (
             <p className="text-sm text-slate-500">
               Using the column layout you saved for this bank.{" "}
-              <button className="text-teal-700 underline" onClick={() => { forgetLayout(result.fingerprint); onChange({ ...loaded, remembered: false }); }}>Forget it</button>
+              <button className="font-medium text-teal-700 underline decoration-teal-700/30 underline-offset-2 hover:decoration-teal-700" onClick={() => { forgetLayout(result.fingerprint); onChange({ ...loaded, remembered: false }); }}>Forget it</button>
             </p>
           )}
           {result.warnings.map((w) => <p key={w} className="text-sm text-amber-700">{w}</p>)}
@@ -87,7 +87,7 @@ export default function StatementDetail({ loaded, onChange, onClose }: { loaded:
         </div>
 
         {!result && (
-          <div className="mt-3 overflow-x-auto rounded-lg ring-1 ring-slate-200">
+          <div className="mt-3 overflow-x-auto rounded-lg">
             <table className="w-full text-xs">
               <tbody>
                 {loaded.table.slice(0, RAW_PREVIEW_ROWS).map((row, r) => (
@@ -135,8 +135,8 @@ export default function StatementDetail({ loaded, onChange, onClose }: { loaded:
         {error && <p role="alert" className="mt-3 text-sm text-amber-700">{error}</p>}
         {editing && (
           <div className="mt-4 flex flex-wrap gap-2">
-            <button onClick={() => applyMapping(false)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm hover:bg-slate-50">Read with these columns</button>
-            <button onClick={() => applyMapping(true)} className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-500">Read and remember for this bank</button>
+            <button onClick={() => applyMapping(false)} className="rounded-full px-4 py-2 text-sm hover:bg-slate-900/[0.1] bg-slate-900/[0.06] font-medium text-teal-700">Read with these columns</button>
+            <button onClick={() => applyMapping(true)} className="rounded-full bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-500">Read and remember for this bank</button>
           </div>
         )}
       </div>
@@ -145,7 +145,7 @@ export default function StatementDetail({ loaded, onChange, onClose }: { loaded:
         <div>
           <h3 className="font-semibold text-slate-900">Transactions</h3>
           <p className="text-sm text-slate-500">The latest {Math.min(PREVIEW_ROWS, result.rows.length)} of {result.rows.length.toLocaleString("en-IN")}, by transaction date.</p>
-          <div className="mt-3 max-h-[28rem] overflow-auto rounded-lg ring-1 ring-slate-200">
+          <div className="mt-3 max-h-[28rem] overflow-auto rounded-lg">
             <table className="w-full min-w-[560px] text-sm">
               <thead className="sticky top-0 bg-slate-50 text-left text-slate-600">
                 <tr>
@@ -156,7 +156,7 @@ export default function StatementDetail({ loaded, onChange, onClose }: { loaded:
                   <th className="px-3 py-2 text-right font-medium">Balance</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-separator">
                 {[...result.rows].reverse().slice(0, PREVIEW_ROWS).map((r) => (
                   <tr key={`${r.sourceRow}-${r.date}`} className="align-top">
                     <td className="whitespace-nowrap px-3 py-2 text-slate-600">{formatDate(r.date)}</td>

@@ -7,13 +7,13 @@ import { buildInsights, goalProgress, monthlyBalances, regularTotals, spendingPa
 import { monthLabel, shiftMonth } from "@/lib/insights/insights";
 import LineChart from "./charts/LineChart";
 import { useSpendData } from "./SpendData";
-import { Card, categoryHref } from "./ui";
+import { Card, ShowAll, categoryHref } from "./ui";
 
 const TONE = {
-  good: { dot: "bg-emerald-500", sign: "▼" },
-  bad: { dot: "bg-rose-500", sign: "▲" },
-  info: { dot: "bg-teal-500", sign: "•" },
-  nudge: { dot: "bg-amber-500", sign: "↑" },
+  good: { dot: "bg-[#16a34a]", sign: "▼" },
+  bad: { dot: "bg-[#e11d48]", sign: "▲" },
+  info: { dot: "bg-tint", sign: "•" },
+  nudge: { dot: "bg-[#f59e0b]", sign: "↑" },
 };
 
 export function InsightsCard({ month, className = "" }: { month: string; className?: string }) {
@@ -24,18 +24,18 @@ export function InsightsCard({ month, className = "" }: { month: string; classNa
       {notes.length === 0 ? (
         <p className="text-sm text-slate-500">Nothing stands out this month. Insights need a few months of statements to compare with.</p>
       ) : (
-        <ul className="space-y-2.5">
+        <ul className="-my-1 divide-y divide-separator">
           {notes.map((n, i) => (
             <li
               key={i}
-              className={`anim-fade flex gap-3 rounded-xl bg-slate-50 px-3 py-2.5 text-sm text-slate-700 ${n.tone === "nudge" ? "shadow-[inset_3px_0_0_var(--color-amber-500)]" : ""}`}
+              className="anim-fade flex gap-3 py-2.5 text-sm text-slate-700"
               style={{ animationDelay: `${i * 60}ms` }}
             >
               <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${TONE[n.tone].dot}`} aria-hidden />
               <span className="min-w-0">
-                {n.tone === "nudge" && <span className="mr-1.5 font-semibold text-amber-600">Nudge</span>}
+                {n.tone === "nudge" && <span className="mr-1.5 font-semibold text-[var(--accent-orange)]">Nudge</span>}
                 {n.text}
-                {n.category && <> <Link href={categoryHref(n.category)} className="whitespace-nowrap text-teal-700 underline">See {n.category}</Link></>}
+                {n.category && <> <Link href={categoryHref(n.category)} className="whitespace-nowrap font-medium text-teal-700 underline decoration-teal-700/30 underline-offset-2 hover:decoration-teal-700">See {n.category}</Link></>}
               </span>
             </li>
           ))}
@@ -57,12 +57,13 @@ export function ComingUpCard() {
       {due.length === 0 ? (
         <p className="text-sm text-slate-500">No regular payments due in the next 30 days.</p>
       ) : (
-        <ul className="divide-y divide-slate-100">
+        <ul className="-my-1 divide-y divide-separator">
           {due.map((d) => (
             <li key={d.key} className="flex items-center gap-3 py-2.5">
-              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal-50 text-center leading-none text-teal-700">
-                <span className="text-sm font-semibold">{+d.due.slice(8, 10)}</span>
-                <span className="text-[10px]">{monthLabel(d.due.slice(0, 7)).slice(0, 3)}</span>
+              {/* A small date tile: the month in teal over the day */}
+              <div className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-[10px] bg-teal-50 leading-none">
+                <span className="text-[9px] font-semibold uppercase tracking-wide text-teal-700">{monthLabel(d.due.slice(0, 7)).slice(0, 3)}</span>
+                <span className="mt-0.5 font-rounded text-[17px] font-semibold text-slate-900">{+d.due.slice(8, 10)}</span>
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-slate-900">{d.name}</p>
@@ -116,7 +117,7 @@ export function BalanceCard({ month, months }: { month: string; months: string[]
   return (
     <Card title="Money in the bank">
       <p className="-mt-2 text-sm text-slate-500">At the end of {monthLabel(month)}, across {accounts} {accounts === 1 ? "account" : "accounts"}</p>
-      <p className="mb-2 text-2xl font-semibold text-slate-900">{latest === null || latest === undefined ? "--" : formatInr(latest, true)}</p>
+      <p className="mb-2 font-rounded text-[28px] font-semibold tracking-tight tabular-nums text-slate-900">{latest === null || latest === undefined ? "--" : formatInr(latest, true)}</p>
       <LineChart
         key={month}
         labels={months.map((m) => monthLabel(m, false))}
@@ -133,10 +134,10 @@ export function GoalsCard({ month }: { month: string }) {
   const { snapshot, summaries } = useSpendData();
   const goals = snapshot?.goals ?? [];
   return (
-    <Card title="Savings goals">
+    <Card title="Savings goals" action={goals.length ? <ShowAll href="/goals/" /> : undefined}>
       {goals.length === 0 ? (
         <p className="text-sm text-slate-500">
-          No goals yet. <Link href="/goals/" className="text-teal-700 underline">Set one</Link>, like a trip or an emergency fund, and see how close you are.
+          No goals yet. <Link href="/goals/" className="font-medium text-teal-700 underline decoration-teal-700/30 underline-offset-2 hover:decoration-teal-700">Set one</Link>, like a trip or an emergency fund, and see how close you are.
         </p>
       ) : (
         <ul className="space-y-4">
@@ -157,7 +158,7 @@ export function GoalsCard({ month }: { month: string }) {
           })}
         </ul>
       )}
-      <Link href="/goals/" className="mt-3 inline-block text-sm text-teal-700 underline">{goals.length ? "All goals" : "Add a goal"}</Link>
+      {goals.length === 0 && <Link href="/goals/" className="mt-3 inline-block rounded-full bg-slate-900/[0.06] px-4 py-1.5 text-sm font-medium text-teal-700 hover:bg-slate-900/[0.1]">Add a goal</Link>}
     </Card>
   );
 }

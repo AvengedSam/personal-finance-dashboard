@@ -63,7 +63,7 @@ export default function Donut({ slices, label, centreCaption, hrefFor }: { slice
         <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
           <div>
             <p className="max-w-[7rem] truncate text-xs text-slate-500">{focus ? focus.label : centreCaption}</p>
-            <p className="text-lg font-semibold text-slate-900">{formatInr(focus ? focus.value : total, true)}</p>
+            <p className="font-rounded text-xl font-semibold tracking-tight tabular-nums text-slate-900">{formatInr(focus ? focus.value : total, true)}</p>
             {focus && <p className="text-xs text-slate-500">{formatPercent(focus.value / total)}</p>}
           </div>
         </div>

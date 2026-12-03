@@ -23,9 +23,9 @@ export default function AskClaude() {
 
   if (!apiKey) {
     return (
-      <p className="rounded-xl bg-surface shadow-card ring-1 ring-slate-200/70 px-4 py-3 text-sm text-slate-600">
+      <p className="rounded-xl bg-surface shadow-card px-4 py-3 text-sm text-slate-600">
         Want suggestions for the {unknown.length} payees the app couldn&apos;t place? Add your own Anthropic API key in{" "}
-        <Link href="/settings/" className="text-teal-700 underline">Settings</Link>. Only their names would be sent.
+        <Link href="/settings/" className="font-medium text-teal-700 underline decoration-teal-700/30 underline-offset-2 hover:decoration-teal-700">Settings</Link>. Only their names would be sent.
       </p>
     );
   }
@@ -68,7 +68,7 @@ export default function AskClaude() {
               <p className="font-medium text-slate-900">Ask Claude about {unknown.length} payees the app couldn&apos;t place</p>
               <p className="text-sm text-slate-600">Uses your key and {modelLabel}. Only the names below are sent: no amounts, dates, UPI IDs or account details.</p>
             </div>
-            <button onClick={() => void ask()} disabled={status === "asking"} className="shrink-0 rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-500 disabled:opacity-50">
+            <button onClick={() => void ask()} disabled={status === "asking"} className="shrink-0 rounded-full bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-500 disabled:opacity-50">
               {status === "asking" ? "Asking..." : `Send ${unknown.length} names`}
             </button>
           </div>

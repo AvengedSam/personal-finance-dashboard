@@ -76,7 +76,7 @@ function PayeesView() {
                   <th className="py-2 font-medium">Last paid</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-separator">
                 {repeats.map((r) => (
                   <tr key={r.key}>
                     <td className="py-2 pr-3 font-medium text-slate-900">{r.name}</td>

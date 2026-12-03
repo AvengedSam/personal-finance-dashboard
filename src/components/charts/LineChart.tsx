@@ -141,7 +141,7 @@ export default function LineChart({
         </svg>
         {hovered !== null && (
           <div
-            className="pointer-events-none absolute top-0 z-10 w-52 -translate-x-1/2 rounded-lg border border-slate-200 bg-surface px-3 py-2 text-xs text-slate-600 shadow-lg"
+            className="pointer-events-none absolute top-0 z-10 w-52 -translate-x-1/2 rounded-xl border border-separator bg-surface/85 px-3 py-2 text-xs text-slate-600 shadow-[0_8px_30px_rgb(0_0_0/0.12)] backdrop-blur-xl"
             style={{ left: Math.min(Math.max(x(hovered), 110), width - 110) }}
           >
             <p className="text-slate-500">{tooltipTitle ? tooltipTitle(hovered) : labels[hovered]}</p>

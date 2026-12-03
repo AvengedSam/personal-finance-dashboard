@@ -7,6 +7,8 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { formatDate } from "@/lib/format";
 import { SAMPLE_FILES } from "@/lib/samples/files";
+import { clearDemoData, isDemoFileName } from "@/lib/samples/demo";
+import { setDemoOff } from "./demoLoader";
 import { getDb } from "@/lib/store/db";
 import { importStatement, type ImportOutcome } from "@/lib/store/store";
 import { readStatementFile, type Loaded } from "./importLogic";
@@ -42,7 +44,7 @@ async function fromFiles(list: FileList | null): Promise<IncomingFile[]> {
 }
 
 export default function ImportCenter() {
-  const { groups } = useSpendData();
+  const { groups, demo } = useSpendData();
   const [items, setItems] = useState<Item[]>([]);
   const [open, setOpen] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -78,6 +80,11 @@ export default function ImportCenter() {
     if (!item.loaded?.result) return;
     update(item.id, { status: "saving" });
     try {
+      if (!isDemoFileName(item.fileName)) {
+        // Your own statement: take the demo out first so the two never mix, and don't bring it back
+        await clearDemoData(getDb());
+        setDemoOff(true);
+      }
       update(item.id, { status: "saved", outcome: await importStatement(getDb(), item.fileName, item.bytes, item.loaded.result) });
     } catch {
       update(item.id, { status: "error", message: "Couldn't save. Your browser may be blocking storage for this site." });
@@ -104,11 +111,12 @@ export default function ImportCenter() {
           >
             <p className="font-medium text-slate-900">Drop your statements here</p>
             <p className="mt-1 text-sm text-slate-500">PDF, CSV or Excel, from any bank. Several at once is fine, even overlapping months.</p>
-            <label className="mt-4 inline-flex cursor-pointer items-center justify-center rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-500">
+            <label className="mt-4 inline-flex cursor-pointer items-center justify-center rounded-full bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-500">
               Choose files
               <input type="file" multiple accept={ACCEPT} className="sr-only" onChange={async (e) => { const files = await fromFiles(e.target.files); e.target.value = ""; await addFiles(files); }} />
             </label>
             <p className="mt-3 text-xs text-slate-400">Files are read in this browser. Nothing is uploaded.</p>
+            {demo && <p className="mt-1 text-xs text-slate-500">Saving your own statement clears the demo data first.</p>}
           </section>
 
           {items.length > 0 && (
@@ -116,12 +124,12 @@ export default function ImportCenter() {
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-semibold text-slate-900">{items.length} {items.length === 1 ? "file" : "files"}</h2>
                 {ready > 0 && (
-                  <button onClick={() => void saveAll()} className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-500">
+                  <button onClick={() => void saveAll()} className="rounded-full bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-500">
                     Save {ready === 1 ? "it" : `all ${ready}`} to my data
                   </button>
                 )}
               </div>
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-separator">
                 {items.map((item) => (
                   <QueueRow
                     key={item.id}
@@ -135,8 +143,8 @@ export default function ImportCenter() {
               </ul>
               {anySaved && (
                 <div className="mt-3 flex flex-wrap gap-2 border-t border-slate-100 pt-3 text-sm">
-                  <Link href="/" className="rounded-lg bg-teal-600 px-4 py-2 font-medium text-white hover:bg-teal-500">Open the dashboard</Link>
-                  {groups.length > 0 && <Link href="/review/" className="rounded-lg px-4 py-2 ring-1 ring-slate-300 hover:bg-slate-50">Review {groups.length} payees</Link>}
+                  <Link href="/" className="rounded-full bg-teal-600 px-4 py-2 font-semibold text-white hover:bg-teal-500">Open the dashboard</Link>
+                  {groups.length > 0 && <Link href="/review/" className="rounded-full px-4 py-2 hover:bg-slate-900/[0.1] bg-slate-900/[0.06] font-medium text-teal-700">Review {groups.length} payees</Link>}
                 </div>
               )}
             </Card>
@@ -148,7 +156,7 @@ export default function ImportCenter() {
             Made-up statements from four fictional banks, two years each, so you can try everything without your own data.
             Download one to see what the raw file looks like. Each is a separate made-up account, so loading all four adds them together.
           </p>
-          <button onClick={() => void loadDemos(SAMPLE_FILES, true)} className="mt-3 w-full rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-500">
+          <button onClick={() => void loadDemos(SAMPLE_FILES, true)} className="mt-3 w-full rounded-full bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-500">
             Load all {SAMPLE_FILES.length} demo statements
           </button>
           <ul className="mt-4 space-y-3">
@@ -161,8 +169,8 @@ export default function ImportCenter() {
                 <p className="mt-1 text-xs text-slate-500">{s.description}</p>
                 {"password" in s && <p className="mt-1 text-xs text-slate-500">Password: <span className="font-mono">{s.password}</span></p>}
                 <div className="mt-2 flex gap-3 text-sm">
-                  <button onClick={() => void loadDemos([s], false)} className="font-medium text-teal-700 underline">Load</button>
-                  <a href={`/samples/${s.fileName}`} download className="text-slate-600 underline">Download</a>
+                  <button onClick={() => void loadDemos([s], false)} className="font-medium text-teal-700 hover:underline">Load</button>
+                  <a href={`/samples/${s.fileName}`} download className="font-medium text-slate-600 hover:underline">Download</a>
                 </div>
               </li>
             ))}
@@ -191,7 +199,7 @@ function QueueRow({ item, onOpen, onSave, onRemove, onPassword }: {
 }) {
   const [password, setPassword] = useState("");
   const result = item.loaded?.result;
-  const button = "rounded-lg px-3 py-1.5 text-sm ring-1 ring-slate-300 hover:bg-slate-50";
+  const button = "rounded-full px-3 py-1.5 text-sm hover:bg-slate-900/[0.1] bg-slate-900/[0.06] font-medium text-teal-700";
 
   return (
     <li className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center">
@@ -229,7 +237,7 @@ function QueueRow({ item, onOpen, onSave, onRemove, onPassword }: {
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-40 rounded-lg border border-slate-300 bg-surface px-2 py-1"
               />
-              <button type="submit" disabled={!password} className="rounded-lg bg-teal-600 px-3 py-1 text-white disabled:opacity-50">Open</button>
+              <button type="submit" disabled={!password} className="rounded-full bg-teal-600 px-3 py-1 text-white disabled:opacity-50">Open</button>
               {item.hint && <span className="text-xs text-slate-500">{item.hint}</span>}
             </form>
           )}
@@ -237,8 +245,8 @@ function QueueRow({ item, onOpen, onSave, onRemove, onPassword }: {
       </div>
       <div className="flex shrink-0 flex-wrap gap-2">
         {item.status === "ready" && <button onClick={onOpen} className={button}>Check</button>}
-        {item.status === "ready" && <button onClick={onSave} className="rounded-lg bg-teal-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-teal-500">Save</button>}
-        {item.status === "needs-columns" && <button onClick={onOpen} className="rounded-lg bg-teal-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-teal-500">Pick columns</button>}
+        {item.status === "ready" && <button onClick={onSave} className="rounded-full bg-teal-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-teal-500">Save</button>}
+        {item.status === "needs-columns" && <button onClick={onOpen} className="rounded-full bg-teal-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-teal-500">Pick columns</button>}
         {item.status === "saved" && <button onClick={onOpen} className={button}>View</button>}
         {item.status !== "reading" && item.status !== "saving" && <button onClick={onRemove} className="rounded-lg px-3 py-1.5 text-sm text-slate-500 hover:text-red-700">Remove</button>}
       </div>

@@ -9,7 +9,8 @@ function prefersReducedMotion() {
 
 /** A number that counts up to its value when it first shows, or when the value changes. */
 export function CountUp({ value, format, duration = 700 }: { value: number; format: (v: number) => string; duration?: number }) {
-  const [shown, setShown] = useState(value);
+  // Start from zero, so the first frame doesn't flash the final figure before counting up to it
+  const [shown, setShown] = useState(() => (prefersReducedMotion() ? value : 0));
   useEffect(() => {
     if (prefersReducedMotion()) {
       const id = requestAnimationFrame(() => setShown(value));
@@ -56,7 +57,7 @@ export function DashboardSkeleton() {
 /** A friendly empty state: a small drawing, a line of explanation and the next step. */
 export function EmptyState({ art, title, children, action }: { art: "statement" | "done" | "goal" | "search"; title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl bg-surface px-6 py-10 text-center shadow-card ring-1 ring-slate-200/70">
+    <div className="flex flex-col items-center rounded-2xl bg-surface px-6 py-10 text-center shadow-card">
       <Art kind={art} />
       <h2 className="mt-4 text-lg font-semibold text-slate-900">{title}</h2>
       {children && <div className="mt-1 max-w-md text-sm text-slate-600">{children}</div>}

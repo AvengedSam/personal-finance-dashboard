@@ -111,7 +111,7 @@ function NewGoal({ months, latest }: { months: string[]; latest: string }) {
           <input type="month" value={by} onChange={(e) => setBy(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 bg-surface px-3 py-2" />
         </label>
         {error && <p role="alert" className="text-amber-700">{error}</p>}
-        <button type="submit" className="w-full rounded-lg bg-teal-600 px-4 py-2 font-medium text-white hover:bg-teal-500">Add goal</button>
+        <button type="submit" className="w-full rounded-full bg-teal-600 px-4 py-2 font-semibold text-white hover:bg-teal-500">Add goal</button>
       </form>
     </Card>
   );

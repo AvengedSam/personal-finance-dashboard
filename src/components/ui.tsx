@@ -2,21 +2,39 @@
 
 // Small pieces shared by the dashboard pages.
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { formatPercent } from "@/lib/format";
 import { monthLabel } from "@/lib/insights/insights";
 import { EmptyState, Skeleton } from "./Motion";
 import { useSpendData } from "./SpendData";
+import { ensureDemo } from "./demoLoader";
+import { getDb } from "@/lib/store/db";
 
 /** The page for one category: its trend, top payees and biggest payments. */
 export const categoryHref = (category: string) => `/category/?name=${encodeURIComponent(category)}`;
 
-export function Card({ title, children, className = "" }: { title?: string; children: ReactNode; className?: string }) {
+/** A white card on the grey page: a headline title, and an optional link at its top right. */
+export function Card({ title, action, children, className = "" }: { title?: string; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`min-w-0 rounded-2xl bg-surface shadow-card ring-1 ring-slate-200/70 p-5 ${className}`}>
-      {title && <h2 className="mb-4 text-base font-semibold text-slate-900">{title}</h2>}
+    <section className={`min-w-0 rounded-2xl bg-surface p-4 shadow-card sm:p-5 ${className}`}>
+      {(title || action) && (
+        <div className="mb-3 flex items-baseline justify-between gap-3">
+          {title && <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-slate-900">{title}</h2>}
+          {action && <div className="shrink-0 text-[15px]">{action}</div>}
+        </div>
+      )}
       {children}
     </section>
+  );
+}
+
+/** A "See All ›" link, for a card's top right. */
+export function ShowAll({ href, children = "See All" }: { href: string; children?: ReactNode }) {
+  return (
+    <Link href={href} className="inline-flex items-center gap-0.5 font-medium text-teal-700 hover:opacity-75">
+      {children}
+      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m9 6 6 6-6 6" /></svg>
+    </Link>
   );
 }
 
@@ -44,16 +62,28 @@ const Chevron = ({ flip = false }: { flip?: boolean }) => (
  * Previous and next month buttons around the month's name (the Material 3 date picker pattern), with
  * touch-sized targets. Tapping the name opens the full list to jump straight to any month.
  */
+const PHONE = "(max-width: 639px)";
+function subscribePhone(onChange: () => void) {
+  const query = window.matchMedia(PHONE);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+/** True on a phone-width screen, so a page can show less on it (fewer months, shorter lists). */
+export function useIsPhone(): boolean {
+  return useSyncExternalStore(subscribePhone, () => window.matchMedia(PHONE).matches, () => false);
+}
+
 export function MonthStepper({ value, onChange }: { value: string; onChange: (month: string) => void }) {
   const { months } = useSpendData();
   const index = months.indexOf(value);
-  const step = "grid h-11 w-11 place-items-center rounded-full text-slate-700 hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-transparent";
+  const step = "grid h-10 w-10 place-items-center rounded-full text-teal-700 hover:bg-slate-900/[0.05] disabled:text-slate-300 disabled:hover:bg-transparent sm:h-11 sm:w-11";
   return (
-    <div className="inline-flex items-center rounded-full bg-surface p-0.5 shadow-card ring-1 ring-slate-200/70">
+    <div className="inline-flex items-center rounded-full bg-surface p-0.5 shadow-card">
       <button type="button" aria-label="Previous month" disabled={index <= 0} onClick={() => onChange(months[index - 1])} className={step}>
         <Chevron />
       </button>
-      <label className="relative min-w-[6.5rem] cursor-pointer px-1 text-center text-sm font-semibold text-slate-900">
+      <label className="relative min-w-[5.5rem] cursor-pointer px-1 text-center text-sm font-semibold text-slate-900 sm:min-w-[6.5rem]">
         {monthLabel(value)}
         <select aria-label="Jump to a month" value={value} onChange={(e) => onChange(e.target.value)} className="absolute inset-0 cursor-pointer opacity-0">
           {[...months].reverse().map((m) => <option key={m} value={m}>{monthLabel(m)}</option>)}
@@ -68,16 +98,28 @@ export function MonthStepper({ value, onChange }: { value: string; onChange: (mo
 
 /** Shown instead of a page's content until there's data to show. */
 export function NeedsData({ children, loading: placeholder }: { children: ReactNode; loading?: ReactNode }) {
-  const { loading, items } = useSpendData();
-  if (loading) return <>{placeholder ?? <PageSkeleton />}</>;
+  const { loading, items, preparingDemo } = useSpendData();
+  if (loading) {
+    return (
+      <>
+        {preparingDemo && <p className="mb-3 text-sm text-slate-500" role="status">Loading the demo statements…</p>}
+        {placeholder ?? <PageSkeleton />}
+      </>
+    );
+  }
   if (!items.length) {
     return (
       <EmptyState
         art="statement"
         title="Start with a bank statement"
-        action={<Link href="/import/" className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-500">Import statements</Link>}
+        action={
+          <div className="flex flex-wrap justify-center gap-2">
+            <Link href="/import/" className="rounded-full bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-500">Import statements</Link>
+            <button onClick={() => void ensureDemo(getDb(), true)} className="rounded-full px-4 py-2 text-sm hover:bg-slate-900/[0.1] bg-slate-900/[0.06] font-medium text-teal-700">Show the demo</button>
+          </div>
+        }
       >
-        Import PDF, CSV or Excel statements from any bank, or load the made-up demo statements to look around. Everything stays in this browser.
+        Import PDF, CSV or Excel statements from any bank, or look around with two years of made-up demo data. Everything stays in this browser.
       </EmptyState>
     );
   }
@@ -100,9 +142,14 @@ export function ReviewNote() {
   if (!groups.length) return null;
   const rows = items.filter((i) => i.review).length;
   return (
-    <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900">
-      {groups.length} {groups.length === 1 ? "payee needs" : "payees need"} a quick look ({rows} payments), so category totals may shift a little.{" "}
-      <Link href="/review/" className="font-medium underline">Review them</Link>
-    </p>
+    <div className="flex items-center gap-3 rounded-2xl bg-surface px-4 py-3 shadow-card">
+      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#fbbf24] text-[#422006]" aria-hidden>
+        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round"><path d="M12 6v7M12 17.5v.01" /></svg>
+      </span>
+      <p className="min-w-0 flex-1 text-sm text-slate-700">
+        {groups.length} {groups.length === 1 ? "payee needs" : "payees need"} a quick look ({rows} payments), so category totals may shift a little.
+      </p>
+      <Link href="/review/" className="shrink-0 rounded-full bg-teal-600 px-3.5 py-1.5 text-[13px] font-semibold text-white hover:bg-teal-500">Review</Link>
+    </div>
   );
 }

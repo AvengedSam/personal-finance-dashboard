@@ -49,7 +49,7 @@ function View() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-2">
         {years.map((y) => (
-          <button key={y} onClick={() => { setYear(y); setCopied(false); }} aria-pressed={y === year} className={`rounded-full px-4 py-1.5 text-sm ${y === year ? "bg-teal-600 font-medium text-white" : "bg-surface text-slate-700 shadow-card ring-1 ring-slate-200/70 hover:bg-slate-50"}`}>
+          <button key={y} onClick={() => { setYear(y); setCopied(false); }} aria-pressed={y === year} className={`rounded-full px-4 py-1.5 text-sm ${y === year ? "bg-teal-600 font-medium text-white" : "bg-surface text-slate-700 shadow-card hover:bg-slate-50"}`}>
             {y}
           </button>
         ))}
@@ -81,7 +81,7 @@ function View() {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <section className="rounded-2xl bg-surface p-5 shadow-card ring-1 ring-slate-200/70">
+        <section className="rounded-2xl bg-surface p-5 shadow-card">
           <h2 className="mb-3 font-semibold text-slate-900">Top categories</h2>
           <ol className="space-y-2.5">
             {r.topCategories.map((c, i) => (
@@ -92,9 +92,9 @@ function View() {
             ))}
           </ol>
         </section>
-        <section className="rounded-2xl bg-surface p-5 shadow-card ring-1 ring-slate-200/70">
+        <section className="rounded-2xl bg-surface p-5 shadow-card">
           <h2 className="mb-3 font-semibold text-slate-900">Top places</h2>
-          <ol className="divide-y divide-slate-100">
+          <ol className="divide-y divide-separator">
             {r.topPlaces.map((p, i) => (
               <li key={p.name} className="flex items-center justify-between gap-3 py-2 text-sm">
                 <span className="min-w-0 truncate text-slate-700">{i + 1}. {p.name}</span>
@@ -106,7 +106,7 @@ function View() {
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <button onClick={() => void copy()} className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-500">Copy my summary</button>
+        <button onClick={() => void copy()} className="rounded-full bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-500">Copy my summary</button>
         {copied && <span className="text-sm text-emerald-700">✓ Copied. Paste it anywhere.</span>}
       </div>
     </div>

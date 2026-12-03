@@ -190,7 +190,7 @@ export default function MonthColumns({
         </svg>
 
         {tip && hovered !== null && (
-          <div className="pointer-events-none absolute top-0 z-10 w-60 -translate-x-1/2 rounded-lg border border-slate-200 bg-surface px-3 py-2 text-xs text-slate-600 shadow-lg" style={{ left: tipLeft }}>
+          <div className="pointer-events-none absolute top-0 z-10 w-60 -translate-x-1/2 rounded-xl border border-separator bg-surface/85 px-3 py-2 text-xs text-slate-600 shadow-[0_8px_30px_rgb(0_0_0/0.12)] backdrop-blur-xl" style={{ left: tipLeft }}>
             <p className="text-slate-500">{monthLabel(tip.month)}</p>
             {series.map((s) => (
               <p key={s.key} className="flex items-center justify-between gap-2">
@@ -236,7 +236,7 @@ export default function MonthColumns({
                 {budget !== null && <th className="px-3 py-1.5 text-right font-medium">Against budget</th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-separator">
               {data.map((d, i) => (
                 <tr key={d.month}>
                   <td className="px-3 py-1.5">{monthLabel(d.month)}</td>
